@@ -265,10 +265,10 @@
     font-weight: 600;
   }
   .legend-bar {
-    inline-size: 96px;
+    inline-size: 108px;
     block-size: 8px;
     border-radius: 999px;
-    background: linear-gradient(90deg, #94a3b8 0%, #e11d48 12%, #ea580c 30%, #d97706 50%, #10b981 78%, #059669 100%);
+    background: linear-gradient(90deg, #94a3b8 0%, #d55e00 10%, #e69f00 34%, #d9a426 50%, #5b9bd5 66%, #0284c7 84%, #005a9c 100%);
   }
 
   /* Editorial Surface & Sortable Responsive Table */
@@ -401,8 +401,11 @@
   .prob-wrap {
     display: flex;
     align-items: center;
-    gap: 10px;
-    min-inline-size: 195px;
+    gap: 8px;
+    min-inline-size: 162px;
+  }
+  .prob-wrap-sm {
+    min-inline-size: 142px;
   }
   .prob-bar-bg {
     flex: 1;
@@ -431,9 +434,9 @@
     border-radius: 999px;
     font-size: 0.76rem;
     font-weight: 700;
-    background: #e0f2fe;
-    color: #075985;
-    border: 1px solid #bae6fd;
+    background: #f1f5f9;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
   }
 
   /* Aligned Position Range Strip (Data Golf / Tufte Box-and-Whisker) */
@@ -558,8 +561,8 @@
     background: transparent;
   }
   .hist-seg-miss { background: #cbd5e1; inline-size: 100%; }
-  .hist-seg-qual { background: #059669; inline-size: 100%; }
-  .hist-seg-host { background: #0284c7; inline-size: 100%; }
+  .hist-seg-qual { background: #0072b2; inline-size: 100%; }
+  .hist-seg-host { background: #475569; inline-size: 100%; }
   .hist-bin-lbl {
     margin-block-start: 5px;
     font-size: 0.71rem;
@@ -598,7 +601,7 @@
     <div class="masthead-row">
       <div>
         <h1>Olympic Sailing Country Qualification Forecast</h1>
-        <p class="deck">Chance for each country to win one of the first <strong>16 Olympic places</strong> in Men's Dinghy (ILCA 7) and Women's Dinghy (ILCA 6), simulated across 100,000 regattas including weather-shortened schedules (6–11 races).</p>
+        <p class="deck">Chance for each country to win one of the first <strong>16 Olympic places</strong> in Men's Dinghy (ILCA 7) and Women's Dinghy (ILCA 6).</p>
       </div>
       <button type="button" class="share-btn" id="copy-link-btn">Copy Link to View</button>
     </div>
@@ -659,13 +662,15 @@ const state = {
   sailorSort: { key: 'rank', dir: 'ascending' }
 };
 
+// Okabe-Ito / ColorBrewer color-blind-safe scale: Slate -> Warm Orange -> Amber-Gold -> Sky Blue -> Deep Ocean Blue
 const COLOR_STOPS = [
-  { p: 0.00, rgb: [148, 163, 184] },
-  { p: 0.08, rgb: [225,  29,  72] },
-  { p: 0.28, rgb: [234,  88,  12] },
-  { p: 0.50, rgb: [217, 119,   6] },
-  { p: 0.76, rgb: [ 16, 185, 129] },
-  { p: 1.00, rgb: [  5, 150, 105] }
+  { p: 0.00, rgb: [148, 163, 184] }, // #94a3b8 cool slate
+  { p: 0.06, rgb: [213,  94,   0] }, // #d55e00 Okabe-Ito warm orange
+  { p: 0.30, rgb: [230, 159,   0] }, // #e69f00 Okabe-Ito amber
+  { p: 0.50, rgb: [217, 164,  38] }, // #d9a426 warm gold
+  { p: 0.64, rgb: [ 91, 155, 213] }, // #5b9bd5 sky blue
+  { p: 0.84, rgb: [  2, 132, 199] }, // #0284c7 ocean blue
+  { p: 1.00, rgb: [  0,  90, 156] }  // #005a9c deep ocean blue
 ];
 
 function interpolateProbColor(p) {
@@ -715,6 +720,17 @@ function countryDisplay(noc, includeCaret = false, expanded = false) {
   return `<span class="country-cell">${caretHtml}${flagHtml}<span class="country-name">${meta.name}</span><span class="country-code">${noc}</span></span>`;
 }
 
+function renderProbBar(p, compact = false) {
+  const cl = Math.max(0, Math.min(1, p ?? 0));
+  const col = interpolateProbColor(cl);
+  return `<div class="prob-wrap${compact ? ' prob-wrap-sm' : ''}">
+    <div class="prob-bar-bg">
+      <div class="prob-bar-fill" style="inline-size:${(cl * 100).toFixed(1)}%;background:${col.bar}"></div>
+    </div>
+    <span class="prob-pill" style="background:${col.bg};color:${col.text}">${fmtProb(cl)}</span>
+  </div>`;
+}
+
 function renderRangeStrip(med, p10, p25, p75, p90, maxScale, refMark, colorObj) {
   const clampX = v => Math.max(2, Math.min(136, ((Math.min(maxScale, Math.max(1, v)) - 1) / Math.max(1, maxScale - 1)) * 134 + 2));
   const x10 = clampX(p10);
@@ -732,7 +748,7 @@ function renderRangeStrip(med, p10, p25, p75, p90, maxScale, refMark, colorObj) 
       <rect x="${x25.toFixed(1)}" y="6" width="${Math.max(2, x75 - x25).toFixed(1)}" height="6" rx="3" fill="${colorObj.core}"/>
       <circle cx="${xMed.toFixed(1)}" cy="9" r="4.3" fill="${colorObj.bar}" stroke="#ffffff" stroke-width="1.5"/>
     </svg>
-    <span class="range-lbl"><strong>#${med.toFixed(0)}</strong><span>(#${p10.toFixed(0)}–#${p90.toFixed(0)})</span></span>
+    <span class="range-lbl"><strong>${med.toFixed(0)}</strong><span>(${p10.toFixed(0)}–${p90.toFixed(0)})</span></span>
   </span>`;
 }
 
@@ -742,15 +758,16 @@ function renderCountryHistogram(noc, histBins, isElig) {
   const maxPx = 62;
 
   let colsHtml = '';
-  histBins.forEach((b, idx) => {
+  histBins.forEach(b => {
+    const cleanLbl = String(b.lbl).replace(/#/g, '');
     const tot = (b.pq || 0) + (b.pm || 0);
     const hQual = Math.round(((b.pq || 0) / maxBin) * maxPx);
     const hMiss = Math.round(((b.pm || 0) / maxBin) * maxPx);
     const pctLbl = tot <= 0.0005 ? '' : (tot < 0.01 ? '<1%' : Math.round(tot * 100) + '%');
     const condQual = tot > 0 ? Math.round(((b.pq || 0) / tot) * 100) : 0;
     const tip = isElig
-      ? `Top boat finishes ${b.lbl} in ${(tot * 100).toFixed(1)}% of regattas — qualifies ${cName} ${condQual}% of the time`
-      : `Top boat finishes ${b.lbl} in ${(tot * 100).toFixed(1)}% of regattas (United States pre-qualified as 2028 Host)`;
+      ? `Top boat finishes ${cleanLbl} in ${(tot * 100).toFixed(1)}% of regattas — qualifies ${cName} ${condQual}% of the time`
+      : `Top boat finishes ${cleanLbl} in ${(tot * 100).toFixed(1)}% of regattas (United States pre-qualified as 2028 Host)`;
 
     colsHtml += `<div class="hist-col" title="${tip}" onmouseenter="updateHistReadout('${noc}', '${tip.replace(/'/g, "\\'")}')">
       <div class="hist-pct">${pctLbl}</div>
@@ -760,7 +777,7 @@ function renderCountryHistogram(noc, histBins, isElig) {
           : `<div class="hist-seg-host" style="block-size:${hQual}px"></div>`
         }
       </div>
-      <div class="hist-bin-lbl">${b.lbl}</div>
+      <div class="hist-bin-lbl">${cleanLbl}</div>
     </div>`;
   });
 
@@ -771,9 +788,9 @@ function renderCountryHistogram(noc, histBins, isElig) {
         <div class="hist-readout" id="hist-readout-${noc}">Hover any position range to see how often it qualifies ${cName}.</div>
       </div>
       ${isElig ? `<div class="hist-legend">
-        <span><span class="dot-swatch" style="background:#059669"></span>Qualifies Country</span>
+        <span><span class="dot-swatch" style="background:#0072b2"></span>Qualifies Country</span>
         <span><span class="dot-swatch" style="background:#cbd5e1"></span>Falls Short of Top 16</span>
-      </div>` : `<div class="hist-legend"><span><span class="dot-swatch" style="background:#0284c7"></span>2028 Host Nation</span></div>`}
+      </div>` : `<div class="hist-legend"><span><span class="dot-swatch" style="background:#475569"></span>2028 Host Nation</span></div>`}
     </div>
     <div class="hist-bars">${colsHtml}</div>
   </div>`;
@@ -881,8 +898,8 @@ function renderRibbon() {
     </div>
     <div class="ribbon-item">
       <span class="r-label">Typical 16th-Country Target</span>
-      <span class="r-val">#${fc.cutoff_boat_median.toFixed(0)} Boat Overall</span>
-      <span class="r-sub">(Usually #${fc.cutoff_boat_p10.toFixed(0)}–#${fc.cutoff_boat_p90.toFixed(0)})</span>
+      <span class="r-val">${fc.cutoff_boat_median.toFixed(0)} Boat Overall</span>
+      <span class="r-sub">(Usually ${fc.cutoff_boat_p10.toFixed(0)}–${fc.cutoff_boat_p90.toFixed(0)})</span>
     </div>
     <div class="ribbon-item">
       <span class="r-label">16 Places Battle</span>
@@ -989,7 +1006,7 @@ function buildDrawerHtml(noc, isElig, sList, histBins, nBoatsTotal, goldSize) {
         <th>World Ranking</th>
         <th>Typical Best–Worst Race</th>
         <th>Gold Fleet Chance</th>
-        <th>Expected Finish (Line = #${goldSize} Gold Cut)</th>
+        <th>Expected Finish (Line = ${goldSize} Gold Cut)</th>
         <th title="How often this sailor finishes as their country's top boat inside the Top 16 countries">Earns Country Place</th>
       </tr>
     </thead>
@@ -998,9 +1015,9 @@ function buildDrawerHtml(noc, isElig, sList, histBins, nBoatsTotal, goldSize) {
     const sCol = isElig ? interpolateProbColor(s.p_clinches) : interpolateProbColor(0.85);
     subHtml += `<tr>
       <td style="font-weight:700">${s.name}</td>
-      <td>${s.ws_rank ? '#' + s.ws_rank : '<span style="color:#64748b">Unranked</span>'}</td>
-      <td style="font-variant-numeric:tabular-nums">#${s.best_race} – #${s.worst_race}</td>
-      <td style="font-variant-numeric:tabular-nums;font-weight:600">${fmtProb(s.p_gold)}</td>
+      <td style="font-variant-numeric:tabular-nums">${s.ws_rank ? s.ws_rank : '<span style="color:#64748b">Unranked</span>'}</td>
+      <td style="font-variant-numeric:tabular-nums">${s.best_race} – ${s.worst_race}</td>
+      <td>${renderProbBar(s.p_gold, true)}</td>
       <td>${renderRangeStrip(s.rank_med, s.rank_p10, s.rank_p25, s.rank_p75, s.rank_p90, nBoatsTotal, goldSize, sCol)}</td>
       <td>${isElig ? `<span class="prob-pill" style="background:${sCol.bg};color:${sCol.text}">${fmtProb(s.p_clinches)}</span>` : '<span class="host-badge">✓ 2028 Host</span>'}</td>
     </tr>`;
@@ -1052,15 +1069,11 @@ function renderCountriesTab() {
         <td data-value="${n.n_boats}" style="text-align:center;font-weight:600">${n.n_boats}</td>
         <td data-value="${n.lead_sailor}" style="font-weight:600">${n.lead_sailor}</td>
         <td data-value="${pSortVal}">
-          ${isElig ? `
-          <div class="prob-wrap">
-            <div class="prob-bar-bg">
-              <div class="prob-bar-fill" style="inline-size:${Math.min(100, p * 100).toFixed(1)}%;background:${col.bar}"></div>
-            </div>
-            <span class="prob-pill" style="background:${col.bg};color:${col.text}">${fmtProb(p)}</span>
-          </div>` : '<span class="host-badge">✓ 2028 Host</span>'}
+          ${isElig ? renderProbBar(p) : '<span class="host-badge">✓ 2028 Host</span>'}
         </td>
-        <td data-value="${n.p_gold}" style="font-variant-numeric:tabular-nums;font-weight:600">${fmtProb(n.p_gold)}</td>
+        <td data-value="${n.p_gold}">
+          ${renderProbBar(n.p_gold)}
+        </td>
         <td data-value="${n.boat_med}">
           ${renderRangeStrip(n.boat_med, n.boat_p10, n.boat_p25, n.boat_p75, n.boat_p90, maxCountryScale, cutoffTarget, col)}
         </td>
@@ -1077,18 +1090,18 @@ function renderCountriesTab() {
     <div class="editorial-panel">
       <div class="toolbar">
         <div class="toolbar-left">
-          <input type="search" class="search-input" id="country-search" placeholder="Search country or sailor (e.g. Greece, Brazil, Ghicas)..." value="${state.countryFilter}">
+          <input type="search" class="search-input" id="country-search" placeholder="Search country or sailor (e.g. Brazil, Sophia)" value="${state.countryFilter}">
           ${renderContinentPills(searchFiltered, 'setContinent')}
         </div>
       </div>
-      <p class="panel-intro">Click any country row to see <strong>all entered sailors from that team</strong> and the overall boat positions that earn a Top-16 Olympic place. Dashed line on finish strips marks the typical 16th-country target (<strong>#${cutoffTarget.toFixed(0)}</strong>).</p>
+      <p class="panel-intro">Click any country row to see <strong>all entered sailors from that team</strong> and the overall boat positions that earn a Top-16 Olympic place. Dashed line on finish strips marks the typical 16th-country target (<strong>${cutoffTarget.toFixed(0)}</strong>).</p>
       <div tabindex="0" role="region" aria-labelledby="countries-caption" class="table-wrapper">
         <table class="data-table" id="countries-table">
           <caption id="countries-caption" class="sr-only">Country Qualification Chances — ${state.cls}</caption>
           <thead>
             <tr>
               <th scope="col" data-sort-key="rank" data-type="number" data-default-dir="ascending" aria-sort="ascending">
-                <button type="button" commandfor="countries-table" command="--sort" aria-description="Sortable"># <span class="sort-icon" aria-hidden="true"></span></button>
+                <button type="button" commandfor="countries-table" command="--sort" aria-description="Sortable">Rank <span class="sort-icon" aria-hidden="true"></span></button>
               </th>
               <th scope="col" data-sort-key="country" data-type="text" data-default-dir="ascending">
                 <button type="button" commandfor="countries-table" command="--sort" aria-description="Sortable">Country <span class="sort-icon" aria-hidden="true"></span></button>
@@ -1182,9 +1195,9 @@ function renderSailorsTab() {
       <td data-value="${i + 1}" style="font-weight:700;color:#475569;font-variant-numeric:tabular-nums">${i + 1}</td>
       <td data-value="${cName}">${countryDisplay(s.noc, false, false)}</td>
       <td data-value="${s.name}" style="font-weight:700">${s.name}</td>
-      <td data-value="${wsSort}" style="font-variant-numeric:tabular-nums">${s.ws_rank ? '#' + s.ws_rank : '<span style="color:#64748b">Unranked</span>'}</td>
-      <td data-value="${s.best_race}" style="font-variant-numeric:tabular-nums">#${s.best_race} – #${s.worst_race}</td>
-      <td data-value="${s.p_gold}" style="font-variant-numeric:tabular-nums;font-weight:600">${fmtProb(s.p_gold)}</td>
+      <td data-value="${wsSort}" style="font-variant-numeric:tabular-nums">${s.ws_rank ? s.ws_rank : '<span style="color:#64748b">Unranked</span>'}</td>
+      <td data-value="${s.best_race}" style="font-variant-numeric:tabular-nums">${s.best_race} – ${s.worst_race}</td>
+      <td data-value="${s.p_gold}">${renderProbBar(s.p_gold, true)}</td>
       <td data-value="${s.rank_med}">${renderRangeStrip(s.rank_med, s.rank_p10, s.rank_p25, s.rank_p75, s.rank_p90, cMeta.n_sailors, cMeta.gold_fleet_size, sCol)}</td>
       <td data-value="${clinchSort}">${isHost ? '<span class="host-badge">✓ 2028 Host</span>' : `<span class="prob-pill" style="background:${sCol.bg};color:${sCol.text}">${fmtProb(s.p_clinches)}</span>`}</td>
     </tr>`;
@@ -1194,7 +1207,7 @@ function renderSailorsTab() {
     <div class="editorial-panel">
       <div class="toolbar">
         <div class="toolbar-left">
-          <input type="search" class="search-input" id="sailor-search" placeholder="Search sailor or country (e.g. Ghicas, Greece, Wearn)..." value="${state.sailorFilter}">
+          <input type="search" class="search-input" id="sailor-search" placeholder="Search country or sailor (e.g. Brazil, Sophia)" value="${state.sailorFilter}">
           ${renderContinentPills(searchFiltered, 'setContinent')}
         </div>
       </div>
@@ -1205,7 +1218,7 @@ function renderSailorsTab() {
           <thead>
             <tr>
               <th scope="col" data-sort-key="rank" data-type="number" data-default-dir="ascending" aria-sort="ascending">
-                <button type="button" commandfor="sailors-table" command="--sort" aria-description="Sortable"># <span class="sort-icon" aria-hidden="true"></span></button>
+                <button type="button" commandfor="sailors-table" command="--sort" aria-description="Sortable">Rank <span class="sort-icon" aria-hidden="true"></span></button>
               </th>
               <th scope="col" data-sort-key="country" data-type="text" data-default-dir="ascending">
                 <button type="button" commandfor="sailors-table" command="--sort" aria-description="Sortable">Country <span class="sort-icon" aria-hidden="true"></span></button>
