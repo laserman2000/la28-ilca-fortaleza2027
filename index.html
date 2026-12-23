@@ -420,13 +420,14 @@
   }
   .prob-pill {
     display: inline-block;
-    min-inline-size: 58px;
+    min-inline-size: 62px;
     text-align: end;
     padding: 2px 7px;
     border-radius: 5px;
     font-weight: 800;
     font-size: 0.82rem;
     font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
   .host-badge {
     display: inline-block;
@@ -617,7 +618,7 @@
     <div class="legend-scale">
       <span>Chance to qualify: &lt;1%</span>
       <span class="legend-bar" aria-hidden="true"></span>
-      <span>&gt;99%</span>
+      <span>&gt;99.9%</span>
     </div>
   </div>
 </div>
@@ -705,7 +706,7 @@ function fmtProb(v) {
   if (v === null || v === undefined || Number.isNaN(v)) return '—';
   if (v <= 0) return '0%';
   if (v < 0.01) return '<1%';
-  if (v >= 0.995) return '>99%';
+  if (v >= 0.9995) return '>99.9%';
   return (v * 100).toFixed(1) + '%';
 }
 
