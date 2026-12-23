@@ -644,15 +644,19 @@
     gap: 10px;
   }
   .sheet-close {
-    min-inline-size: 44px;
-    min-block-size: 44px;
-    margin: -6px -8px -6px 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-inline-size: 40px;
+    min-block-size: 40px;
+    margin: 0;
     border: none;
-    background: transparent;
-    font-size: 1.25rem;
-    color: var(--ink-muted);
+    background: var(--subtle);
+    font-size: 1.1rem;
+    color: var(--ink-mid);
     cursor: pointer;
-    border-radius: 8px;
+    border-radius: 999px;
   }
   .sheet-kpis {
     display: flex;
