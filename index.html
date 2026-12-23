@@ -872,7 +872,7 @@
       <button type="button" data-val="ILCA6" aria-pressed="false">Women's ILCA 6</button>
     </div>
     <div class="legend-scale">
-      <span>Chance to qualify: &lt;1%</span>
+      <span>Chance to qualify: &lt;0.1%</span>
       <span class="legend-bar" aria-hidden="true"></span>
       <span>&gt;99.9%</span>
     </div>
@@ -966,11 +966,11 @@ function interpolateProbColor(p) {
   };
 }
 
-// FiveThirtyEight-style strict probability bounds: never print 100.0% before Race 1
+// FiveThirtyEight-style strict probability bounds: symmetric <0.1% and >99.9%
 function fmtProb(v) {
   if (v === null || v === undefined || Number.isNaN(v)) return '—';
   if (v <= 0) return '0%';
-  if (v < 0.01) return '<1%';
+  if (v < 0.001) return '<0.1%';
   if (v >= 0.9995) return '>99.9%';
   return (v * 100).toFixed(1) + '%';
 }
@@ -1030,7 +1030,7 @@ function renderCountryHistogram(noc, histBins, isElig, readoutPrefix = 'hist-rea
     const tot = (b.pq || 0) + (b.pm || 0);
     const hQual = Math.round(((b.pq || 0) / maxBin) * maxPx);
     const hMiss = Math.round(((b.pm || 0) / maxBin) * maxPx);
-    const pctLbl = tot <= 0.0005 ? '' : (tot < 0.01 ? '<1%' : Math.round(tot * 100) + '%');
+    const pctLbl = tot <= 0 ? '' : (tot < 0.001 ? '<0.1%' : (tot < 0.01 ? (tot * 100).toFixed(1) + '%' : Math.round(tot * 100) + '%'));
     const condQual = tot > 0 ? Math.round(((b.pq || 0) / tot) * 100) : 0;
     const tip = isElig
       ? `Top boat finishes ${cleanLbl} in ${(tot * 100).toFixed(1)}% of regattas — qualifies ${cName} ${condQual}% of the time`
