@@ -907,7 +907,12 @@ const state = {
   countryFilter: '',
   sailorFilter: '',
   countrySort: { key: 'rank', dir: 'ascending' },
-  sailorSort: { key: 'rank', dir: 'ascending' }
+  sailorSort: { key: 'rank', dir: 'ascending' },
+  mobileCountryMetric: 'qual',
+  mobileSailorMetric: 'earns',
+  showAllCountries: false,
+  showAllSailors: false,
+  infoOpen: false
 };
 
 // Okabe-Ito / ColorBrewer color-blind-safe scale: Slate -> Warm Orange -> Amber-Gold -> Sky Blue -> Deep Ocean Blue
@@ -1000,10 +1005,11 @@ function renderRangeStrip(med, p10, p25, p75, p90, maxScale, refMark, colorObj) 
   </span>`;
 }
 
-function renderCountryHistogram(noc, histBins, isElig) {
+function renderCountryHistogram(noc, histBins, isElig, readoutPrefix = 'hist-readout-') {
   const cName = DATA.noc_meta[noc]?.name || noc;
   const maxBin = Math.max(0.08, ...histBins.map(b => (b.pq || 0) + (b.pm || 0)));
   const maxPx = 62;
+  const rId = readoutPrefix + noc;
 
   let colsHtml = '';
   histBins.forEach(b => {
@@ -1016,8 +1022,9 @@ function renderCountryHistogram(noc, histBins, isElig) {
     const tip = isElig
       ? `Top boat finishes ${cleanLbl} in ${(tot * 100).toFixed(1)}% of regattas — qualifies ${cName} ${condQual}% of the time`
       : `Top boat finishes ${cleanLbl} in ${(tot * 100).toFixed(1)}% of regattas (United States pre-qualified as 2028 Host)`;
+    const escTip = tip.replace(/'/g, "\\'");
 
-    colsHtml += `<div class="hist-col" title="${tip}" onmouseenter="updateHistReadout('${noc}', '${tip.replace(/'/g, "\\'")}')">
+    colsHtml += `<div class="hist-col" title="${tip}" onmouseenter="updateHistReadout('${rId}', '${escTip}')" onclick="updateHistReadout('${rId}', '${escTip}')">
       <div class="hist-pct">${pctLbl}</div>
       <div class="hist-stack" style="block-size:${Math.max(tot > 0.001 ? 2 : 0, hQual + hMiss)}px">
         ${isElig
@@ -1033,7 +1040,7 @@ function renderCountryHistogram(noc, histBins, isElig) {
     <div class="hist-head">
       <div>
         <span class="hist-title">Where ${cName}'s Top Boat Finishes Overall — and When That Earns a Top-16 Place</span>
-        <div class="hist-readout" id="hist-readout-${noc}">Hover any position range to see how often it qualifies ${cName}.</div>
+        <div class="hist-readout" id="${rId}">Tap or hover any position range to see how often it qualifies ${cName}.</div>
       </div>
       ${isElig ? `<div class="hist-legend">
         <span><span class="dot-swatch" style="background:#0072b2"></span>Qualifies Country</span>
@@ -1044,8 +1051,8 @@ function renderCountryHistogram(noc, histBins, isElig) {
   </div>`;
 }
 
-window.updateHistReadout = function(noc, text) {
-  const el = document.getElementById('hist-readout-' + noc);
+window.updateHistReadout = function(elId, text) {
+  const el = document.getElementById(elId);
   if (el) el.textContent = text;
 };
 
@@ -1075,17 +1082,88 @@ function loadFromHash() {
   });
 }
 
+document.getElementById('toggle-info-btn').addEventListener('click', () => {
+  state.infoOpen = !state.infoOpen;
+  document.getElementById('toggle-info-btn').setAttribute('aria-expanded', String(state.infoOpen));
+  document.querySelector('.summary-ribbon').classList.toggle('open', state.infoOpen);
+});
+
 document.getElementById('copy-link-btn').addEventListener('click', async () => {
   syncHash();
   const btn = document.getElementById('copy-link-btn');
   try {
     await navigator.clipboard.writeText(location.href);
-    btn.textContent = 'Link Copied ✓';
+    btn.textContent = 'Copied ✓';
   } catch (_) {
-    btn.textContent = 'URL Updated in Address Bar ✓';
+    btn.textContent = 'URL Ready ✓';
   }
-  setTimeout(() => { btn.textContent = 'Copy Link to View'; }, 2000);
+  setTimeout(() => { btn.textContent = 'Share'; }, 2000);
 });
+
+const mobileSheet = document.getElementById('mobile-sheet');
+if (!('closedBy' in HTMLDialogElement.prototype)) {
+  mobileSheet.addEventListener('click', event => {
+    if (event.target !== mobileSheet) return;
+    const rect = mobileSheet.getBoundingClientRect();
+    const inside = rect.top <= event.clientY && event.clientY <= rect.top + rect.height &&
+                   rect.left <= event.clientX && event.clientX <= rect.left + rect.width;
+    if (!inside) mobileSheet.close();
+  });
+}
+mobileSheet.addEventListener('close', () => {
+  state.expandedNocs.clear();
+  syncHash();
+});
+
+window.openMobileSheet = function(noc) {
+  const cMeta = DATA.sim[state.cls];
+  const nObj = cMeta.forecast.nocs.find(x => x.noc === noc);
+  if (!nObj) return;
+  const isElig = nObj.status === 'ELIGIBLE';
+  const sList = cMeta.sailors.filter(s => s.noc === noc);
+  state.expandedNocs.clear();
+  state.expandedNocs.add(noc);
+  syncHash();
+
+  let sailorsCards = '';
+  sList.forEach(s => {
+    const sCol = isElig ? interpolateProbColor(s.p_clinches) : interpolateProbColor(0.85);
+    sailorsCards += `<div class="m-sailor-card">
+      <div class="m-sailor-top">
+        <span style="font-weight:700;font-size:0.9rem">${s.name}</span>
+        ${isElig
+          ? `<span class="prob-pill" style="background:${sCol.bg};color:${sCol.text}">Earns: ${fmtProb(s.p_clinches)}</span>`
+          : '<span class="host-badge">✓ 2028 Host</span>'}
+      </div>
+      <div class="m-sailor-meta">
+        <span>WR ${s.ws_rank ?? 'Unranked'} · Races ${s.best_race}–${s.worst_race}</span>
+        <span>Gold <strong>${fmtProb(s.p_gold)}</strong> · Finish <strong>${s.rank_med.toFixed(0)}</strong> (${s.rank_p10.toFixed(0)}–${s.rank_p90.toFixed(0)})</span>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById('mobile-sheet-body').innerHTML = `
+    <div class="sheet-head">
+      <div>
+        <div id="sheet-title" style="font-size:1.02rem">${countryDisplay(noc, false, false)}</div>
+        <div class="sheet-kpis">
+          <span class="sheet-chip">${isElig ? `Qualify: <strong>${fmtProb(nObj.p_qual)}</strong>` : '<strong>✓ 2028 Host</strong>'}</span>
+          <span class="sheet-chip">Gold: <strong>${fmtProb(nObj.p_gold)}</strong></span>
+          <span class="sheet-chip">Best Finish: <strong>${nObj.boat_med.toFixed(0)}</strong> (${nObj.boat_p10.toFixed(0)}–${nObj.boat_p90.toFixed(0)})</span>
+        </div>
+      </div>
+      <button type="button" class="sheet-close" aria-label="Close country details" onclick="document.getElementById('mobile-sheet').close()">✕</button>
+    </div>
+    <div style="margin-block-top:6px">
+      <div style="font-size:0.72rem;font-weight:800;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-muted);padding-block:8px 2px">
+        Entered Sailors (${sList.length})
+      </div>
+      ${sailorsCards}
+    </div>
+    ${renderCountryHistogram(noc, nObj.hist || [], isElig, 'sheet-hist-readout-')}
+  `;
+  if (!mobileSheet.open) mobileSheet.showModal();
+};
 
 document.querySelectorAll('#ctrl-class button').forEach(btn => {
   btn.addEventListener('click', () => {
