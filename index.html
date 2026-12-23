@@ -610,12 +610,18 @@
 
   /* Native Slide-Up Mobile Bottom Sheet (<dialog closedby="any">) */
   dialog#mobile-sheet {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-start: auto;
+    inset-block-end: 0;
+    margin: 0;
     border: none;
     padding: 0;
-    margin: auto 0 0 0;
     inline-size: 100%;
     max-inline-size: 100%;
     max-block-size: 86dvh;
+    overflow-x: hidden;
+    overflow-y: auto;
     border-radius: 16px 16px 0 0;
     background: var(--surface);
     color: var(--ink);
@@ -1461,7 +1467,7 @@ function renderCountriesTab() {
 
       <div class="mobile-only">
         <div class="m-list-head">
-          <span class="m-head-lbl">Tap country for sailors (${visibleNocs.length})</span>
+          <span class="m-head-lbl">Countries (${visibleNocs.length}) · Tap for team</span>
           <div class="m-metric-seg" role="group" aria-label="Mobile Metric">
             <button type="button" aria-pressed="${state.mobileCountryMetric === 'qual'}" onclick="setMobileCountryMetric('qual')">Qualify</button>
             <button type="button" aria-pressed="${state.mobileCountryMetric === 'gold'}" onclick="setMobileCountryMetric('gold')">Gold</button>
