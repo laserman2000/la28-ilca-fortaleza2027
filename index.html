@@ -1033,7 +1033,7 @@ function renderCountryHistogram(noc, histBins, isElig, readoutPrefix = 'hist-rea
     const pctLbl = tot <= 0 ? '' : (tot < 0.001 ? '<0.1%' : (tot < 0.01 ? (tot * 100).toFixed(1) + '%' : Math.round(tot * 100) + '%'));
     const condQual = tot > 0 ? Math.round(((b.pq || 0) / tot) * 100) : 0;
     const tip = isElig
-      ? `Top boat finishes ${cleanLbl} in ${(tot * 100).toFixed(1)}% of regattas — qualifies ${cName} ${condQual}% of the time`
+      ? `Top boat finishes ${cleanLbl} in ${(tot * 100).toFixed(1)}% of regattas and qualifies ${condQual}% of the time`
       : `Top boat finishes ${cleanLbl} in ${(tot * 100).toFixed(1)}% of regattas (United States pre-qualified as 2028 Host)`;
     const escTip = tip.replace(/'/g, "\\'");
 
@@ -1052,12 +1052,12 @@ function renderCountryHistogram(noc, histBins, isElig, readoutPrefix = 'hist-rea
   return `<div class="hist-box">
     <div class="hist-head">
       <div>
-        <span class="hist-title">Where ${cName}'s Top Boat Finishes Overall — and When That Earns a Top-16 Place</span>
-        <div class="hist-readout" id="${rId}">Tap or hover any position range to see how often it qualifies ${cName}.</div>
+        <span class="hist-title">${cName}'s top sailor final rank vs. chance to qualify</span>
+        <div class="hist-readout" id="${rId}">Tap or hover any rank range to see qualification rate.</div>
       </div>
       ${isElig ? `<div class="hist-legend">
-        <span><span class="dot-swatch" style="background:#0072b2"></span>Qualifies Country</span>
-        <span><span class="dot-swatch" style="background:#cbd5e1"></span>Falls Short of Top 16</span>
+        <span><span class="dot-swatch" style="background:#0072b2"></span>Qualifies</span>
+        <span><span class="dot-swatch" style="background:#cbd5e1"></span>Falls Short</span>
       </div>` : `<div class="hist-legend"><span><span class="dot-swatch" style="background:#475569"></span>2028 Host Nation</span></div>`}
     </div>
     <div class="hist-bars">${colsHtml}</div>
