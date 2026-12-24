@@ -1133,7 +1133,9 @@ window.openMobileSheet = function(noc) {
   const nObj = cMeta.forecast.nocs.find(x => x.noc === noc);
   if (!nObj) return;
   const isElig = nObj.status === 'ELIGIBLE';
-  const sList = cMeta.sailors.filter(s => s.noc === noc);
+  const sList = cMeta.sailors
+    .filter(s => s.noc === noc)
+    .sort((a, b) => (b.p_clinches - a.p_clinches) || (a.rank_med - b.rank_med));
   state.expandedNocs.clear();
   state.expandedNocs.add(noc);
   syncHash();
@@ -1375,6 +1377,9 @@ function renderCountriesTab() {
   cMeta.sailors.forEach(s => {
     (sailorsByNoc[s.noc] = sailorsByNoc[s.noc] || []).push(s);
   });
+  Object.values(sailorsByNoc).forEach(arr => {
+    arr.sort((a, b) => (b.p_clinches - a.p_clinches) || (a.rank_med - b.rank_med));
+  });
 
   const searchFiltered = fc.nocs.filter(n => {
     if (!q) return true;
@@ -1564,7 +1569,9 @@ window.toggleNoc = function(noc) {
     if (caret) caret.innerHTML = '&#9662;';
     const cMeta = DATA.sim[state.cls];
     const nObj = cMeta.forecast.nocs.find(x => x.noc === noc);
-    const sList = cMeta.sailors.filter(s => s.noc === noc);
+    const sList = cMeta.sailors
+    .filter(s => s.noc === noc)
+    .sort((a, b) => (b.p_clinches - a.p_clinches) || (a.rank_med - b.rank_med));
     const dr = document.createElement('tr');
     dr.className = 'drawer-row';
     dr.dataset.drawerFor = noc;
