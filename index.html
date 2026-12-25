@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fortaleza 2027 — LA28 Olympic Qualification Forecast (ILCA 7 &amp; ILCA 6)</title>
+<meta name="author" content="Antonios Kondis">
 <meta name="description" content="Chance for each country to win one of the first 16 Olympic places in Men's Dinghy (ILCA 7) and Women's Dinghy (ILCA 6).">
 <link rel="canonical" href="https://laserman2000.github.io/la28-ilca-fortaleza2027/">
 <meta property="og:type" content="website">
@@ -95,6 +96,25 @@
     color: var(--ink-mid);
     font-size: 0.95rem;
     max-inline-size: 820px;
+  }
+  .masthead p.byline {
+    margin: 7px 0 0;
+    font-size: 0.81rem;
+    color: var(--ink-muted);
+  }
+  .masthead p.byline strong,
+  .site-footer strong {
+    color: var(--ink-mid);
+    font-weight: 600;
+  }
+  .masthead p.byline a,
+  .site-footer a {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .masthead p.byline a:hover,
+  .site-footer a:hover {
+    text-decoration: underline;
   }
   .share-btn {
     display: inline-flex;
@@ -189,7 +209,26 @@
     color: var(--ink-muted);
   }
 
-  main.content { padding: 18px 28px 52px; }
+  main.content { padding: 18px 28px 36px; }
+
+  /* Editorial Colophon Footer */
+  footer.site-footer {
+    border-block-start: 1px solid var(--line);
+    background: var(--subtle);
+    padding: 16px 28px 24px;
+    color: var(--ink-muted);
+    font-size: 0.81rem;
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px 20px;
+  }
+  .site-footer address {
+    font-style: normal;
+  }
 
   /* Accessible Tablist */
   .tablist {
@@ -590,6 +629,7 @@
     white-space: nowrap;
   }
 
+  a:focus-visible,
   button:focus-visible,
   input:focus-visible,
   .table-wrapper:focus-visible,
@@ -727,8 +767,10 @@
     header.masthead { padding: 10px 14px; border-block-start-width: 3px; }
     .kicker, .masthead p.deck, .legend-scale, .panel-intro { display: none; }
     .masthead h1 { font-size: 1.12rem; margin: 0; }
+    .masthead p.byline { margin: 3px 0 0; font-size: 0.72rem; line-height: 1.35; }
     .masthead-row { align-items: center; gap: 8px; }
     .share-btn { padding: 6px 10px; font-size: 0.76rem; }
+    footer.site-footer { padding: 12px 14px 20px; font-size: 0.75rem; }
 
     .controls-bar { padding: 7px 14px; }
     .seg { inline-size: 100%; display: grid; grid-template-columns: 1fr 1fr; }
@@ -873,6 +915,7 @@
       <div>
         <h1>Olympic Sailing Country Qualification Forecast</h1>
         <p class="deck">Chance for each country to win one of the first <strong>16 Olympic places</strong> in Men's Dinghy (ILCA 7) and Women's Dinghy (ILCA 6).</p>
+        <p class="byline">Designed and built by <strong>Antonios Kondis</strong> (<a href="mailto:antonioskondis@gmail.com">antonioskondis@gmail.com</a>)</p>
       </div>
       <div class="masthead-actions">
         <button type="button" class="info-btn" id="toggle-info-btn" aria-expanded="false">ⓘ Info</button>
@@ -919,6 +962,13 @@
     </div>
   </div>
 </main>
+
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <span>Fortaleza 2027 · LA28 Olympic Qualification Forecast (100,000 Monte-Carlo Regatta Simulations)</span>
+    <address>Designed and built by <strong>Antonios Kondis</strong> (<a href="mailto:antonioskondis@gmail.com">antonioskondis@gmail.com</a>)</address>
+  </div>
+</footer>
 
 <dialog id="mobile-sheet" closedby="any" aria-labelledby="sheet-title">
   <div class="sheet-inner" id="mobile-sheet-body"></div>
